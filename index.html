@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLQuest - Interactive SQL Learning Dashboard</title>
+    
+    <!-- Meta tags for clean SEO practices -->
+    <meta name="description" content="Learn SQL interactively with SQLQuest. Practice queries locally in the browser with lessons on SELECT, WHERE, GROUP BY, and JOINs.">
+    <meta name="author" content="Antigravity Team">
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CodeMirror Editor Assets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/show-hint.min.css">
+    
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Main App Navigation Header -->
+    <header>
+        <div class="header-left">
+            <div class="logo-section" id="logoSection">
+                <div class="logo-icon"><i class="fas fa-database"></i></div>
+                <span class="logo-text">SQLQuest</span>
+            </div>
+            <!-- Dynamic Progate-style Breadcrumbs -->
+            <div class="breadcrumbs" id="headerBreadcrumbs" style="display: none;">
+                <span id="breadcrumbCourse">SQL Study I</span>
+                <i class="fas fa-chevron-right separator"></i>
+                <span id="breadcrumbLevel">Getting Data</span>
+                <i class="fas fa-chevron-right separator"></i>
+                <div class="breadcrumb-active-dropdown" id="breadcrumbDropdownTrigger" onclick="toggleBreadcrumbsDropdown(event)">
+                    <span id="breadcrumbLesson" class="active-node">3. Selecting Multiple Columns</span>
+                    <i class="fas fa-caret-down dropdown-arrow"></i>
+                    <!-- Breadcrumbs lessons drop-down panel -->
+                    <div class="breadcrumb-lessons-dropdown" id="breadcrumbLessonsDropdown" style="display: none;">
+                        <!-- List items dynamically injected -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="nav-controls">
+            <!-- Theme Toggle Switch -->
+            <button class="theme-switch" id="themeSwitchBtn" title="Switch Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <!-- Dashboard back navigation (visible in Workspace mode) -->
+            <button class="back-dashboard-btn" id="backDashboardBtn" style="display: none;">
+                <i class="fas fa-th-large"></i> Back to Dashboard
+            </button>
+            
+            <!-- Switch mode button inside practice view -->
+            <button class="toggle-view-btn" id="toggleViewBtn" style="display: none;">
+                <i class="fas fa-keyboard"></i> Practice Mode
+            </button>
+
+            <!-- User avatar info and dropdown -->
+            <div class="user-profile-section" id="userProfileSection" style="display: none;">
+                <div class="user-profile-avatar">
+                    <i class="fas fa-user-ninja"></i>
+                </div>
+                <span class="user-name-lv">blue(Lv.206) <i class="fas fa-caret-down"></i></span>
+            </div>
+
+            <!-- Hamburger menu icon -->
+            <div class="header-menu-hamburger" style="display: none;" id="headerHamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 1. Dashboard View (Visible by default) -->
+    <section class="dashboard-view" id="dashboardView">
+        
+        <!-- Left Sidebar Menu -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-card">
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item active" id="menuLessonsBtn">
+                        <i class="fas fa-book-open"></i> Lessons
+                    </li>
+                    <li class="sidebar-menu-item" id="menuPlaygroundBtn">
+                        <i class="fas fa-terminal"></i> Sandbox Playground
+                    </li>
+                    <li class="sidebar-menu-item" id="menuCertBtn">
+                        <i class="fas fa-certificate"></i> Certificate of Completion
+                    </li>
+                    <li class="sidebar-menu-item" id="menuUnlockAllBtn" style="margin-top: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+                        <i class="fas fa-unlock-alt"></i> Unlock All Lessons
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Interactive Gamification Profile Card -->
+            <div class="sidebar-card gamified-profile-card" id="gamifiedProfileCard" style="margin-top: 1rem;">
+                <div class="profile-header">
+                    <div class="profile-avatar"><i class="fas fa-ninja"></i></div>
+                    <div class="profile-details">
+                        <div class="profile-name">blue</div>
+                        <div class="profile-title" id="profileTitle">SQL Novice 🥖</div>
+                    </div>
+                </div>
+                
+                <div class="profile-level-wrapper">
+                    <div class="level-stats">
+                        <span id="profileLevelText">Level 1</span>
+                        <span id="profileXpText">0 / 500 XP</span>
+                    </div>
+                    <div class="level-bar-bg">
+                        <div class="level-bar-fill" id="profileXpFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+                
+                <div class="profile-streak-box">
+                    <div class="streak-icon"><i class="fas fa-fire"></i></div>
+                    <div class="streak-details">
+                        <div class="streak-count" id="profileStreakCount">0 Day Streak!</div>
+                        <div class="streak-sub">Keep coding daily!</div>
+                    </div>
+                </div>
+                
+                <div class="achievements-micro-grid">
+                    <div class="achievement-icon-item locked" id="ach_semicolon" title="Semicolon Savior: Terminate 10 queries correctly with a semicolon.">
+                        <i class="fas fa-terminal"></i>
+                    </div>
+                    <div class="achievement-icon-item locked" id="ach_strict" title="Strictness Sentinel: Complete 5 challenges with zero casing warnings.">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="achievement-icon-item locked" id="ach_aggregate" title="Aggregate Alchemist: Complete 5 aggregation exercises.">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="achievement-icon-item locked" id="ach_join" title="Joiner Legend: Complete 5 table JOIN exercises.">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <div class="achievement-icon-item locked" id="ach_write" title="Safe Writer: Complete INSERT, UPDATE, and DELETE actions successfully.">
+                        <i class="fas fa-save"></i>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Right Main Curriculum panel -->
+        <div class="dashboard-content">
+            <div class="dashboard-title-box">
+                <h1 class="dashboard-heading">List of Lessons to Learn SQL</h1>
+                <p class="dashboard-subheading">
+                    This is a list of SQL lessons where you can start learning immediately without environment setup.
+                </p>
+            </div>
+            
+            <!-- List of Course Cards -->
+            <div class="course-card-list">
+                
+                <!-- SQL I Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_I" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_I">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2h</span>
+                            </div>
+                            <h2 class="course-title">SQL I</h2>
+                            <p class="course-desc">
+                                SQL is a database language used for data management and analysis. You will learn the basics of using SQL in this lesson, covering queries, specific row filters, and sorting.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_I">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_I">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_I">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL II Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_II" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_II">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 1h</span>
+                            </div>
+                            <h2 class="course-title">SQL II</h2>
+                            <p class="course-desc">
+                                Learn how to process results with DISTINCT, write arithmetic calculations, utilize aggregate functions (SUM, AVG, COUNT, etc.), and perform group compilations.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_II">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_II">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_II">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL III Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_III" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_III">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2h</span>
+                            </div>
+                            <h2 class="course-title">SQL III</h2>
+                            <p class="course-desc">
+                                Master how to fetch and coordinate data distributed across multiple tables. Strengthen your SQL skills by learning nested subqueries, INNER JOINs, and LEFT JOINs.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_III">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_III">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_III">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Dojo SQL I Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_Dojo_SQL_I" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_Dojo_SQL_I">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge dojo">Dojo</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2h</span>
+                            </div>
+                            <h2 class="course-title">Dojo SQL I</h2>
+                            <p class="course-desc">
+                                Put your SQL I, II, and III skills to the test! Analyze a large fashion e-commerce site database using users, items, and sales records tables to solve practical analysis.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_Dojo_SQL_I">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_Dojo_SQL_I">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_Dojo_SQL_I">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL IV Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_IV" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_IV">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 1h</span>
+                            </div>
+                            <h2 class="course-title">SQL IV</h2>
+                            <p class="course-desc">
+                                Master write operations inside databases. Learn how to INSERT new records into tables, UPDATE cell values, and DELETE outdated database records safely.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_IV">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_IV">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_IV">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL V Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_V" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-database"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_V">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 1.5h</span>
+                            </div>
+                            <h2 class="course-title">SQL V</h2>
+                            <p class="course-desc">
+                                Learn advanced conditional logic and complex data relationships. Master conditional queries with CASE WHEN and perform intricate self-joins and multi-table joins.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_V">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_V">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_V">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL VI Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_VI" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-code-branch"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_VI">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2.0h</span>
+                            </div>
+                            <h2 class="course-title">SQL VI</h2>
+                            <p class="course-desc">
+                                Master advanced conditional aggregations and dynamic pivots. Learn Common Table Expressions (CTEs) to write incredibly clean, human-readable, and highly professional analytical queries.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_VI">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_VI">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_VI">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL VII Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_VII" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-chart-line"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_VII">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 3.0h</span>
+                            </div>
+                            <h2 class="course-title">SQL VII</h2>
+                            <p class="course-desc">
+                                Master the #1 interview skill gap: Window Functions. Learn how to write rolling aggregates, running totals, lead/lag offsets, and complex department ranking partitions.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_VII">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_VII">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_VII">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL VIII Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_VIII" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-filter"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_VIII">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2.0h</span>
+                            </div>
+                            <h2 class="course-title">SQL VIII</h2>
+                            <p class="course-desc">
+                                Master advanced filtering techniques and set operations. Harness the power of list scanning with IN, range matching with BETWEEN, and standard set operations like UNION, INTERSECT, and EXCEPT.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_VIII">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_VIII">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_VIII">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- SQL IX Card -->
+                <div class="course-card">
+                    <div class="course-card-main">
+                        <!-- Circular progress and DB icon -->
+                        <div class="progress-ring-container" id="progRing_SQL_IX" style="background: conic-gradient(var(--accent-blue) 0%, var(--bg-tertiary) 0%);">
+                            <div class="progress-inner-db">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span class="progress-ring-percent" id="progText_SQL_IX">0%</span>
+                            </div>
+                        </div>
+                        <!-- Info fields -->
+                        <div class="course-info">
+                            <div class="course-badge-row">
+                                <span class="course-badge study">Study</span>
+                                <span class="course-time"><i class="far fa-clock"></i> Estimated 2.0h</span>
+                            </div>
+                            <h2 class="course-title">SQL IX</h2>
+                            <p class="course-desc">
+                                Master date, string, and messy data cleansing operations. Clean up whitespace with TRIM, slice text with CONCAT and SUBSTRING, extract date parts, truncate calendar dates, and generate CROSS JOIN combinations.
+                            </p>
+                        </div>
+                        <!-- Actions -->
+                        <div class="course-actions">
+                            <button class="course-btn secondary" id="detailsBtn_SQL_IX">Lesson Details <i class="fas fa-chevron-down"></i></button>
+                            <button class="course-btn primary" id="resumeBtn_SQL_IX">Start Lesson</button>
+                        </div>
+                    </div>
+                    <!-- Chapters Accordion Drawer -->
+                    <div class="course-chapters-drawer" id="chapters_SQL_IX">
+                        <!-- Chapter contents populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Interactive Lecture / Practice Workspace View (Toggled via JS) -->
+    <section class="workspace-view" id="workspaceView">
+        
+        <!-- Interactive Slides Panel -->
+        <div class="slides-view" id="slidesView">
+            <div class="slide-card">
+                <div class="slide-header">
+                    <span class="slide-category" id="slideCategory">SQL I • The Basics</span>
+                    <span class="slide-steps" id="slideSteps">Slide 1 of 3</span>
+                </div>
+                
+                <div class="slide-body">
+                    <h2 class="slide-title" id="slideTitle">Getting Data</h2>
+                    <p class="slide-description" id="slideDescription">
+                        Loading...
+                    </p>
+                    
+                    <!-- Fenced code blocks in slides -->
+                    <div class="slide-code-container" id="slideCodeContainer" style="display: none;"></div>
+                    
+                    <!-- Dynamic Slide Visualizer Diagram -->
+                    <div class="slide-visualizer-container" id="slideVisualizerContainer" style="display: none;"></div>
+                    
+                    <!-- Bullet lists in slides -->
+                    <div class="slide-points" id="slidePoints"></div>
+
+                </div>
+                
+                <div class="slide-footer">
+                    <button class="slide-nav-btn" id="slidePrevBtn" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous Slide
+                    </button>
+                    <button class="slide-nav-btn secondary-btn" id="slideResumePracticeBtn" style="display: none;">
+                        <i class="fas fa-play"></i> Resume Practice
+                    </button>
+                    <button class="slide-nav-btn primary-btn" id="slideNextBtn">
+                        Next Slide <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Pane Layout -->
+        <div class="practice-view" id="practiceView" style="display: none;">
+            <!-- Left Pane: Info, checklists, schema browser -->
+            <div class="workspace-left">
+                <div class="instructions-panel-header">
+                    <i class="far fa-file-alt"></i> Instructions
+                </div>
+                <div class="instructions-scroll-wrapper">
+                    <!-- Cards container: instructions, goals, hint -->
+                    <div class="instructions-card-container" id="instructionsCardContainer">
+                        <!-- Dynamic cards injected by JS matching Progate screenshots -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Pane: Master Tabs, Editor & Console Workspace OR Database Workspace -->
+            <div class="workspace-right">
+                <!-- Top master Workspace Tabs Bar -->
+                <div class="workspace-tabs-header">
+                    <div class="workspace-tab active" id="tab_ws_exercise" onclick="switchWorkspacePane('exercise')">
+                        <span class="ws-tab-icon exercise-icon"></span>
+                        <span class="ws-tab-label">Exercise</span>
+                    </div>
+                    <div class="workspace-tab" id="tab_ws_database" onclick="switchWorkspacePane('database')">
+                        <span class="ws-tab-icon database-icon"></span>
+                        <span class="ws-tab-label">Database</span>
+                    </div>
+                </div>
+
+                <!-- Core Right-Pane Content area -->
+                <div class="workspace-pane-content">
+                    <!-- Pane A: Exercise Workspace (Editor + Console) -->
+                    <div class="ws-pane active" id="pane_ws_exercise">
+                        <!-- Dracula SQL Editor -->
+                        <div class="editor-panel-pro">
+                            <div class="editor-file-tabs">
+                                <div class="file-tab active" id="editorFileTabName">
+                                    <i class="far fa-file-code"></i> <span id="editorFileTabLabel">exercise1.sql</span>
+                                </div>
+                                <div class="editor-settings-gear">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                            </div>
+                            <div class="editor-mirror-textarea">
+                                <textarea id="sqlCodearea" style="display: none;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Console Pane -->
+                        <div class="console-panel-pro">
+                            <div class="console-tabs-bar">
+                                <div class="console-tab-item active" id="tab_output" onclick="switchConsoleTab('output')">
+                                    Your Result (<span id="consoleTabFileLabel1">exercise1.sql</span>)
+                                </div>
+                                <div class="console-tab-item" id="tab_expected" onclick="switchConsoleTab('expected')">
+                                    Expected Result (<span id="consoleTabFileLabel2">exercise1.sql</span>)
+                                </div>
+                                <div class="console-tab-item" id="tab_console" onclick="switchConsoleTab('console')">
+                                    Console Logs
+                                </div>
+                                <div class="console-tab-item" id="tab_explainer" onclick="switchConsoleTab('explainer')">
+                                    Query Explainer
+                                </div>
+                                <div class="console-play-run-btn" id="formatQueryBtn" onclick="formatActiveSQL()" title="Format SQL" style="margin-right: 0.5rem; border: 1px solid var(--border-color);">
+                                    <i class="fas fa-magic"></i>
+                                </div>
+                                <div class="console-play-run-btn" id="runQueryBtn" onclick="handleRunQuery()" title="Run Query">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+
+                            <div class="console-body-content">
+                                <!-- Your Output -->
+                                <div class="console-pane-item active" id="pane_output">
+                                    <div class="no-data-msg-pro">
+                                        The query has not been run yet.
+                                    </div>
+                                </div>
+                                
+                                <!-- Target Output -->
+                                <div class="console-pane-item" id="pane_expected">
+                                    <div class="no-data-msg-pro">
+                                        Expected output will show here.
+                                    </div>
+                                </div>
+                                
+                                <!-- Console Logs -->
+                                <div class="console-pane-item" id="pane_console">
+                                    <div class="console-msg-item info">
+                                        <i class="fas fa-terminal"></i> Database ready. Awaiting query compilation...
+                                    </div>
+                                </div>
+
+                                <!-- Query Explainer Pane -->
+                                <div class="console-pane-item" id="pane_explainer">
+                                    <div class="explainer-content-wrapper" style="padding: 1rem; display: flex; flex-direction: column; gap: 1.25rem;">
+                                        <!-- Step-by-step SQL order -->
+                                        <div class="execution-plan-visualizer">
+                                            <div class="explainer-section-title" style="font-size: 0.72rem; text-transform: uppercase; color: #7f8c8d; letter-spacing: 0.5px; margin-bottom: 0.6rem; font-weight: 700;">
+                                                <i class="fas fa-route" style="color: #3498db; margin-right: 0.35rem;"></i> Logical SQL Execution Order
+                                            </div>
+                                            <div class="execution-pipeline-container" id="executionPipelineContainer" style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,0.02); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.05);">
+                                                <!-- Pipeline nodes injected dynamically -->
+                                                <div style="font-size: 0.76rem; color: #7f8c8d; font-style: italic;">Awaiting query execution...</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Plain English -->
+                                        <div class="query-intent-translator">
+                                            <div class="explainer-section-title" style="font-size: 0.72rem; text-transform: uppercase; color: #7f8c8d; letter-spacing: 0.5px; margin-bottom: 0.6rem; font-weight: 700;">
+                                                <i class="fas fa-language" style="color: #e67e22; margin-right: 0.35rem;"></i> Plain English Breakdown
+                                            </div>
+                                            <div class="query-translation-list" id="queryTranslationList" style="display: flex; flex-direction: column; gap: 0.5rem; background: rgba(0,0,0,0.02); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.05);">
+                                                <div style="font-size: 0.76rem; color: #7f8c8d; font-style: italic;">Awaiting query execution...</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane B: Database Explorer Sheet Viewer -->
+                    <div class="ws-pane" id="pane_ws_database">
+                        <div class="database-sheet-wrapper">
+                            <div class="db-table-tabs-bar" id="dbTableTabsBar">
+                                <!-- Horizontal table selectors injected dynamically: purchases, players etc. -->
+                            </div>
+                            <div class="db-table-grid-scroll">
+                                <div class="db-table-grid-content" id="dbTableGridContent">
+                                    <div class="db-table-no-data">Select a table to view its database records.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dark Panel Footer control bar -->
+                <div class="workspace-pane-footer">
+                    <div class="footer-left-actions">
+                        <button class="footer-action-button reset" onclick="handleResetEditor()">
+                            <i class="fas fa-undo-alt"></i> Reset
+                        </button>
+                        <button class="footer-action-button answer" onclick="handleSeeAnswer()">
+                            <i class="far fa-eye"></i> See Answer
+                        </button>
+                    </div>
+                    <div class="footer-right-actions">
+                        <button class="footer-submit-button" id="btnSubmitQuery" onclick="handleWorkspaceSubmit()">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Master Bottom Progress Page-level Footer -->
+    <footer class="master-bottom-footer" id="masterBottomFooter" style="display: none;">
+        <div class="footer-left-slides">
+            <button class="slides-return-btn" onclick="returnToSlidesFlow()">
+                <i class="fas fa-chevron-left"></i><i class="fas fa-chevron-left"></i> Return to Slides
+            </button>
+            <button class="slides-return-btn prev-btn" id="btnFooterPrevLesson" onclick="goToPrevLessonFlow()" style="margin-left: 0.75rem; background: #7f8c8d; box-shadow: 0 2px 4px rgba(127,140,141,0.25);">
+                <i class="fas fa-arrow-left"></i> Prev
+            </button>
+        </div>
+        <div class="footer-center-progress">
+            <div class="progress-bar-container">
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="footerProgressFill" style="width: 0%;"></div>
+                </div>
+                <span class="progress-text-fraction" id="footerProgressText">1 / 14 Cleared</span>
+            </div>
+        </div>
+        <div class="footer-right-support">
+            <button class="slides-return-btn next-btn" id="btnFooterNextLesson" onclick="goToNextLessonFlow()" style="margin-right: 1.25rem; background: #00b894; box-shadow: 0 2px 4px rgba(0,184,148,0.25);">
+                Next <i class="fas fa-arrow-right"></i>
+            </button>
+            <button class="contact-us-btn" onclick="showContactModal()"><i class="far fa-envelope"></i> Contact us!</button>
+        </div>
+    </footer>
+
+
+
+    <!-- Overlay Modals (Graduations / Table Previews) -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Table Inspect</h3>
+                <button class="modal-close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Injected structural tables preview -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Essential Scripts CDNs -->
+
+    
+    <!-- CodeMirror Assets -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/sql/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/show-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/sql-hint.min.js"></script>
+    
+    <!-- Canvas Confetti celebration module -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Toast notifications container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
